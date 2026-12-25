@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Neon Snake | Game Haven by Kay</title>
+<style>*{box-sizing:border-box;margin:0;padding:0}body{background:#070a14;color:#eef1fa;font:16px system-ui,sans-serif;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px;text-align:center;-webkit-user-select:none;user-select:none}button{font:inherit;color:inherit;background:#10162a;border:1px solid #222b47;border-radius:10px;padding:10px 16px;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:2px solid #3dffb0}b{color:#3dffb0}canvas{width:min(92vw,60vh,440px);aspect-ratio:1;background:#10162a;border:1px solid #222b47;border-radius:12px;touch-action:none}.pad{display:grid;grid-template-columns:repeat(3,64px);gap:6px}</style>
+</head>
+<body>
+<p>Score <b id="s">0</b> &middot; Best <b id="h">0</b></p>
+<canvas id="c" width="400" height="400" aria-label="Snake board"></canvas>
+<p id="m">Swipe, use arrow keys or tap a button to start</p>
+<div class="pad"><span></span><button data-d="0,-1" aria-label="Up">▲</button><span></span><button data-d="-1,0" aria-label="Left">◀</button><button data-d="0,1" aria-label="Down">▼</button><button data-d="1,0" aria-label="Right">▶</button></div>
+<script>
+const load=k=>{try{return +localStorage.getItem(k)||0}catch{return 0}},save=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
+const N=20,x=c.getContext("2d");let body,dir,queue,food,score,timer,best=load("gh-snake");h.textContent=best;
+function place(){do food=[Math.random()*N|0,Math.random()*N|0];while(body.some(p=>p[0]===food[0]&&p[1]===food[1]))}
+function reset(){body=[[9,10],[8,10],[7,10]];dir=[1,0];queue=[];score=0;s.textContent=0;place();draw()}
+function draw(){x.clearRect(0,0,400,400);x.fillStyle="#8b6cff";x.fillRect(food[0]*20+3,food[1]*20+3,14,14);body.forEach((p,i)=>{x.fillStyle=i?"#24b880":"#3dffb0";x.fillRect(p[0]*20+1,p[1]*20+1,18,18)})}
+function end(t){clearInterval(timer);timer=0;m.textContent=t+" Press a direction to play again."}
+function step(){if(queue.length)dir=queue.shift();const head=[body[0][0]+dir[0],body[0][1]+dir[1]],eat=head[0]===food[0]&&head[1]===food[1];
+if(head.some(v=>v<0||v>=N)||body.slice(0,eat?body.length:-1).some(p=>p[0]===head[0]&&p[1]===head[1]))return end("Game over!");
+body.unshift(head);if(eat){s.textContent=++score;if(score>best){best=score;h.textContent=best;save("gh-snake",best)}if(body.length===N*N)return end("You win!");place()}else body.pop();draw()}
+function turn(a,b){if(!timer){reset();m.textContent="";timer=setInterval(step,120)}const l=queue[queue.length-1]||dir;if(queue.length<2&&a!==-l[0]&&b!==-l[1])queue.push([a,b])}
+const keys={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0]};
+addEventListener("keydown",e=>{const k=keys[e.key];if(k){e.preventDefault();turn(...k)}});
+document.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>turn(...b.dataset.d.split(",").map(Number)));
+let st;c.onpointerdown=e=>st=[e.clientX,e.clientY];c.onpointerup=e=>{if(!st)return;const a=e.clientX-st[0],b=e.clientY-st[1];st=0;if(Math.max(Math.abs(a),Math.abs(b))<20)return;Math.abs(a)>Math.abs(b)?turn(Math.sign(a),0):turn(0,Math.sign(b))};
+reset();
+</script>
+</body>
+</html>

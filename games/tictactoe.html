@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tic-Tac-Toe | Game Haven by Kay</title>
+<style>*{box-sizing:border-box;margin:0;padding:0}body{background:#070a14;color:#eef1fa;font:16px system-ui,sans-serif;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:12px;text-align:center;-webkit-user-select:none;user-select:none}button{font:inherit;color:inherit;background:#10162a;border:1px solid #222b47;border-radius:10px;padding:10px 16px;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:2px solid #3dffb0}b{color:#3dffb0}#g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(92vw,60vh,380px)}#g button{aspect-ratio:1;font-size:clamp(40px,14vmin,72px);padding:0}</style>
+</head>
+<body>
+<p>You <b id="w">0</b> &middot; Computer <b id="l">0</b> &middot; Draws <b id="dr">0</b></p><div id="g"></div><p id="m"></p><div><button id="r">New round</button> <button id="lv">Level: Normal</button></div>
+<script>
+const load=k=>{try{return +localStorage.getItem(k)||0}catch{return 0}},save=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
+const L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];let board,over,busy,hard=false,score={X:0,O:0,D:0};
+const win=b=>{for(const[a,c,d]of L)if(b[a]&&b[a]===b[c]&&b[a]===b[d])return b[a];return b.every(Boolean)?"D":""};
+function best(b,p){const r=win(b);if(r)return{v:r==="O"?1:r==="X"?-1:0};let top;b.forEach((c,i)=>{if(c)return;b[i]=p;const v=best(b,p==="O"?"X":"O").v;b[i]="";if(!top||(p==="O"?v>top.v:v<top.v))top={v,i}});return top}
+const draw=()=>[...g.children].forEach((c,i)=>{c.textContent=board[i];c.style.color=board[i]==="X"?"#3dffb0":"#8b6cff";c.setAttribute("aria-label","Square "+(i+1)+" "+(board[i]||"empty"))});
+function check(){const r=win(board);if(!r)return false;over=true;score[r]++;w.textContent=score.X;l.textContent=score.O;dr.textContent=score.D;m.textContent=r==="X"?"You win!":r==="O"?"Computer wins.":"Draw.";return true}
+function play(i){if(over||busy||board[i])return;board[i]="X";draw();if(check())return;busy=setTimeout(()=>{const free=board.map((c,i)=>c?-1:i).filter(i=>i>=0);
+board[hard||Math.random()<.55?best([...board],"O").i:free[Math.random()*free.length|0]]="O";busy=0;draw();check()},300)}
+function start(){clearTimeout(busy);busy=0;board=Array(9).fill("");over=false;m.textContent="Your turn: you are X";draw()}
+for(let i=0;i<9;i++){const b=document.createElement("button");b.onclick=()=>play(i);g.append(b)}
+r.onclick=start;lv.onclick=()=>{hard=!hard;lv.textContent="Level: "+(hard?"Unbeatable":"Normal");start()};start();
+</script>
+</body>
+</html>

@@ -4,6 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Game Haven by Kay | Your Games. One Destination.</title>
+<meta name="description" content="Play free browser games on Game Haven by Kay. No downloads, just play.">
+<meta name="theme-color" content="#070a14">
+<meta property="og:title" content="Game Haven by Kay">
+<meta property="og:description" content="Play free browser games. No downloads, just play.">
+<meta property="og:image" content="https://game-haven-by-kay.vercel.app/icons/icon-512.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#070a14;--card:#10162a;--line:#222b47;--mint:#3dffb0;--violet:#8b6cff;--blue:#3b9dff;--text:#eef1fa;--dim:#97a0bd}
@@ -80,7 +88,7 @@ nav{gap:10px}#search{width:100%}
   <div class="hero" id="hero"><div>
     <h1>ENTER THE WORLD OF GAMING</h1>
     <p>Discover and play amazing games directly from your browser. No downloads. Just play.</p>
-    <div class="row"><a class="btn main" href="#all">Explore Games</a><button class="btn" id="featured">Play Featured Game</button></div>
+    <div class="row"><a class="btn main" href="#all">Explore Games</a><button class="btn" id="featured">Play Featured Game</button><button class="btn" id="surprise">🎲 Surprise me</button><button class="btn" id="install" hidden>Install app</button></div>
   </div></div>
   <section><h2>Trending games</h2><div class="trend" id="trend"></div></section>
   <section id="categories"><h2>Game categories</h2><div id="cats"></div></section>
@@ -106,7 +114,7 @@ nav{gap:10px}#search{width:100%}
 
 <button id="top" class="btn main" aria-label="Back to top">↑</button>
 <dialog id="modal"></dialog>
-<div id="player"><div class="bar"><button class="btn" id="back">← Back</button><h3 id="ptitle"></h3><a class="btn" id="open" target="_blank" rel="noopener">Open Game</a><button class="btn" id="full">Fullscreen</button></div><div id="stage"></div></div>
+<div id="player"><div class="bar"><button class="btn" id="back">← Back</button><h3 id="ptitle"></h3><button class="btn" id="share">Share</button><a class="btn" id="open" target="_blank" rel="noopener">Open Game</a><button class="btn" id="full">Fullscreen</button></div><div id="stage"></div></div>
 
 <script>
 /* ===== YOUR GAMES: copy a line, change the values, save. =====
@@ -114,6 +122,9 @@ nav{gap:10px}#search{width:100%}
    platform: "PC", "Mobile" or "Both" | popularity: any number
    thumb: image URL, or "" for automatic artwork (icon + hue) */
 const games = [
+ {id:11,title:"Neon Snake",category:"Arcade",platform:"Both",type:"iframe",url:"games/snake.html",thumb:"",icon:"🐍",hue:155,popularity:930,featured:false,isNew:true,description:"Our own snake game. Swipe or use arrows and beat your best score."},
+ {id:12,title:"Memory Match",category:"Puzzle",platform:"Both",type:"iframe",url:"games/memory.html",thumb:"",icon:"🧠",hue:285,popularity:800,featured:false,isNew:true,description:"Find all eight pairs in as few moves as you can."},
+ {id:13,title:"Tic-Tac-Toe",category:"Strategy",platform:"Both",type:"iframe",url:"games/tictactoe.html",thumb:"",icon:"❌",hue:210,popularity:780,featured:false,isNew:true,description:"Play the computer, on normal or unbeatable level."},
  {id:1,title:"2048",category:"Puzzle",platform:"Both",type:"iframe",url:"https://gabrielecirulli.github.io/2048/",thumb:"",icon:"🔢",hue:35,popularity:980,featured:true,isNew:false,description:"Slide and merge tiles until you reach 2048."},
  {id:2,title:"Hextris",category:"Arcade",platform:"Both",type:"iframe",url:"https://hextris.github.io/hextris/",thumb:"",icon:"⬢",hue:265,popularity:870,featured:false,isNew:true,description:"Rotate the hexagon and match colours before the stack overflows."},
  {id:3,title:"A Dark Room",category:"Adventure",platform:"Both",type:"iframe",url:"https://adarkroom.doublespeakgames.com/",thumb:"",icon:"🔥",hue:15,popularity:760,featured:false,isNew:true,description:"Stoke the fire, then discover what lies outside."},
@@ -127,11 +138,12 @@ const games = [
 ];
 
 const cats={Action:"⚔️",Adventure:"🧭",Racing:"🏁",Shooting:"🎯",Sports:"⚽",Arcade:"🕹️",Puzzle:"🧩",Strategy:"♟️",Horror:"👻",Simulation:"🛠️"};
-const pages={about:["About Us","Game Haven by Kay brings browser games together in one place."],contact:["Contact","Add your contact email or social links here."],privacy:["Privacy Policy","Favourites and recently played games are saved only in your browser. Fonts load from Google, and game websites have their own privacy policies."],terms:["Terms of Service","Games are provided by third parties and belong to their creators. Play at your own discretion."]};
+const pages={about:["About Us","Game Haven by Kay brings browser games together in one place."],contact:["Contact",'Questions or a game to suggest? Reach us at <a href="https://akaymighty.name.ng" target="_blank" rel="noopener"><u>akaymighty.name.ng</u></a>.'],privacy:["Privacy Policy","Favourites and recently played games are saved only in your browser. Fonts load from Google, and game websites have their own privacy policies."],terms:["Terms of Service","Games are provided by third parties and belong to their creators. Play at your own discretion."]};
 
 const $=s=>document.querySelector(s);
 const load=k=>{try{return JSON.parse(localStorage.getItem(k))||[]}catch{return[]}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const siteTitle=document.title;
 let favs=load("gh-favs"),played=load("gh-played"),category="";
 const find=id=>games.find(g=>g.id===+id);
 
@@ -159,22 +171,29 @@ function render(){
   $("#cats").innerHTML=Object.entries(cats).map(([c,i])=>`<button class="cat ${c===category?'on':''}" data-cat="${c}" aria-pressed="${c===category}"><span>${i}</span>${c}</button>`).join("");
 }
 
+const playing=()=>(location.hash.match(/^#play-(\d+)$/)||[])[1];
 function play(g){
+  if(+playing()!==g.id)history[playing()?"replaceState":"pushState"]({player:true},"","#play-"+g.id);
+  start(g);
+}
+function start(g){
   $("#modal").close();
   played=[g.id,...played.filter(i=>i!==g.id)].slice(0,8);save("gh-played",played);render();
-  $("#ptitle").textContent=g.title;$("#open").href=g.url;
+  $("#ptitle").textContent=g.title;document.title=g.title+" | Game Haven by Kay";$("#share").textContent="Share";$("#open").href=g.url;
   const stage=$("#stage"),embed=g.type==="iframe";
   $("#full").hidden=!embed||!stage.requestFullscreen;
   if(embed){
     stage.innerHTML='<div class="spin"></div>';
     const f=document.createElement("iframe");
     f.title=g.title;f.allow="fullscreen; autoplay; gamepad";f.allowFullscreen=true;
-    f.onload=()=>stage.querySelector(".spin")?.remove();
+    f.onload=()=>{stage.querySelector(".spin")?.remove();f.focus()};
     f.src=g.url;stage.append(f);
   }else stage.innerHTML=`<div class="body"><h2>${g.title}</h2><p>This game plays on its own website and will open in a new tab.</p><a class="btn main" href="${g.url}" target="_blank" rel="noopener">Open Game</a></div>`;
   $("#player").classList.add("open");document.body.style.overflow="hidden";
 }
-function closePlayer(){$("#player").classList.remove("open");$("#stage").innerHTML="";document.body.style.overflow=""}
+function closePlayer(){$("#player").classList.remove("open");$("#stage").innerHTML="";document.body.style.overflow="";document.title=siteTitle}
+function back(){if(!playing())return;if(history.state&&history.state.player)history.back();else{history.replaceState(null,"",location.pathname+location.search);closePlayer()}}
+function route(){const g=find(playing());if(!g)closePlayer();else if(!$("#player").classList.contains("open")||$("#ptitle").textContent!==g.title)start(g)}
 function modal(html){$("#modal").innerHTML=html+'<div class="body"><button class="btn" data-close>Close</button></div>';$("#modal").showModal()}
 
 /* One click handler for all buttons and cards */
@@ -194,9 +213,18 @@ $("#search").oninput=()=>{render();if($("#search").value)$("#all").scrollIntoVie
 $("#show").onchange=$("#platform").onchange=render;
 $("#clear").onclick=()=>{category="";$("#search").value=$("#platform").value="";$("#show").value="all";render()};
 $("#burger").onclick=()=>$("#menu").classList.toggle("open");
-$("#back").onclick=closePlayer;
+$("#back").onclick=back;
+addEventListener("popstate",route);
+$("#share").onclick=async()=>{const data={title:$("#ptitle").textContent,url:location.href};
+  try{if(navigator.share)await navigator.share(data);else{await navigator.clipboard.writeText(data.url);$("#share").textContent="Link copied"}}catch{}};
+$("#surprise").onclick=()=>{const pool=games.filter(g=>g.type==="iframe");play(pool[Math.random()*pool.length|0])};
+let installer;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();installer=e;$("#install").hidden=false});
+$("#install").onclick=async()=>{if(!installer)return;installer.prompt();await installer.userChoice;installer=null;$("#install").hidden=true};
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 $("#full").onclick=()=>$("#stage").requestFullscreen();
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!document.fullscreenElement)closePlayer()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!document.fullscreenElement&&!$("#modal").open)back();
+  if(e.key==="/"&&!/INPUT|SELECT/.test(e.target.tagName)&&!playing()){e.preventDefault();$("#search").focus()}});
 const hero=games.find(g=>g.featured)||games[0];
 $("#featured").onclick=()=>play(hero);
 /* Hero background: drawn gaming setup. Swap for your own image URL if you like. */
@@ -205,7 +233,7 @@ $("#hero").style.backgroundImage=`linear-gradient(90deg,#070a14 25%,#070a1455),u
 addEventListener("scroll",()=>$("#top").style.display=scrollY>500?"block":"none");
 $("#top").onclick=()=>scrollTo({top:0,behavior:"smooth"});
 $("#year").textContent=new Date().getFullYear();
-render();
+render();route();
 </script>
 </body>
 </html>
