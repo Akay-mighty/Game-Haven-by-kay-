@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Game Haven by Kay | Your Games. One Destination.</title>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070a14;--card:#10162a;--line:#222b47;--mint:#3dffb0;--violet:#8b6cff;--blue:#3b9dff;--text:#eef1fa;--dim:#97a0bd}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{background:var(--bg);color:var(--text);font:15px/1.55 Manrope,system-ui,sans-serif}
+h1,h2,h3,.logo{font-family:'Chakra Petch',sans-serif;line-height:1.15}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+.wrap{width:min(1220px,100% - 32px);margin:auto}
+header{position:sticky;top:0;z-index:20;background:#070a14ee;border-bottom:1px solid var(--line)}
+nav{display:flex;align-items:center;gap:24px;height:68px}
+.logo{font-size:21px;font-weight:700;white-space:nowrap}.logo b{color:var(--mint)}
+#menu{display:flex;gap:20px;color:var(--dim);font-weight:600}#menu a:hover{color:var(--mint)}
+#search{margin-left:auto;width:230px;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 13px}
+#burger{display:none}
+.btn{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 18px;font-weight:700;transition:.2s}
+.btn:hover{border-color:var(--mint);transform:translateY(-2px)}
+.main{background:var(--mint);border-color:var(--mint);color:#04150e;box-shadow:0 0 22px #3dffb040}
+.hero{margin-top:18px;min-height:440px;border-radius:22px;display:flex;align-items:flex-end;padding:clamp(22px,5vw,56px);background-size:cover;background-position:center;border:1px solid var(--line)}
+.hero h1{font-size:clamp(34px,6vw,68px);max-width:640px}.hero p{color:#c5cce3;max-width:440px;margin:12px 0 22px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+section{padding-top:52px}h2{font-size:26px;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
+.trend{display:grid;grid-template-columns:2fr 1fr 1fr;gap:18px}.trend .card:first-child{grid-row:span 2}
+.trend .card:first-child .thumb{flex:1}
+.strip{display:flex;gap:16px;overflow-x:auto;padding:4px 0 12px;scroll-snap-type:x mandatory}.strip .card{flex:0 0 240px;scroll-snap-align:start}
+.card{position:relative;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;transition:.25s}
+.card:hover{transform:translateY(-5px);border-color:var(--mint);box-shadow:0 8px 28px #3dffb022}
+.thumb{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;cursor:pointer;min-height:0}
+.info{padding:12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.info h3{font-size:16px}.info small{color:var(--dim);display:block}
+.info .btn{padding:6px 14px}
+.tag,.fav{position:absolute;top:10px;border-radius:7px}
+.tag{left:10px;background:var(--mint);color:#04150e;font-size:11px;font-weight:700;padding:2px 8px}.tag.hot{background:var(--violet);color:#fff}
+.fav{right:10px;width:34px;height:34px;border:0;background:#070a14cc;font-size:18px}.fav.on{color:var(--mint)}
+#cats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.cat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:left;font-weight:700;transition:.2s}
+.cat span{font-size:26px;display:block}.cat:hover,.cat.on{border-color:var(--mint);background:#10262a}
+.filters{margin-bottom:18px}.filters select{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px}
+.empty{grid-column:1/-1;text-align:center;padding:48px 16px;border:1px dashed var(--line);border-radius:16px;color:var(--dim)}
+footer{margin-top:64px;border-top:1px solid var(--line);padding:30px 0;color:var(--dim)}footer .row{margin:14px 0;gap:22px}
+footer button{background:none;border:0}footer button:hover{color:var(--mint)}
+dialog{margin:auto;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:18px;width:min(520px,94vw);max-height:92vh;overflow:auto}
+dialog::backdrop{background:#02040acc}.body{padding:20px}.body p{color:var(--dim);margin:8px 0 18px}
+#player{position:fixed;inset:0;z-index:40;background:var(--bg);display:none;flex-direction:column}
+#player.open{display:flex}
+.bar{display:flex;align-items:center;gap:10px;padding:10px;flex-wrap:wrap}.bar h3{margin-right:auto}
+#stage{flex:1;position:relative;background:#000;display:grid;place-items:center;text-align:center;padding:0}
+#stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.spin{width:44px;height:44px;border:4px solid var(--line);border-top-color:var(--mint);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#top{position:fixed;right:18px;bottom:18px;display:none;z-index:10}
+@media(max-width:900px){
+#burger{display:block;padding:7px 12px}
+nav{gap:10px}#search{width:100%}
+#menu{display:none;position:absolute;top:68px;left:0;right:0;flex-direction:column;background:var(--bg);padding:18px;border-bottom:1px solid var(--line)}#menu.open{display:flex}
+.trend{grid-template-columns:1fr 1fr}.trend .card:first-child{grid-column:span 2;grid-row:auto}
+#cats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.logo span{display:none}.grid{grid-template-columns:1fr 1fr;gap:10px}.info{flex-direction:column;align-items:stretch}.hero{min-height:400px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header><nav class="wrap">
+  <button id="burger" class="btn" aria-label="Menu">☰</button>
+  <a href="#home" class="logo"><b>◆</b> <span>Game Haven <b>by Kay</b></span></a>
+  <div id="menu"><a href="#home">Home</a><a href="#all">All Games</a><a href="#categories">Categories</a><a href="#recent">Recently Added</a></div>
+  <input id="search" type="search" placeholder="🔍 Search games" aria-label="Search games">
+</nav></header>
+
+<main class="wrap" id="home">
+  <div class="hero" id="hero"><div>
+    <h1>ENTER THE WORLD OF GAMING</h1>
+    <p>Discover and play amazing games directly from your browser. No downloads. Just play.</p>
+    <div class="row"><a class="btn main" href="#all">Explore Games</a><button class="btn" id="featured">Play Featured Game</button></div>
+  </div></div>
+  <section><h2>Trending games</h2><div class="trend" id="trend"></div></section>
+  <section id="categories"><h2>Game categories</h2><div id="cats"></div></section>
+  <section id="recent"><h2>Recently added</h2><div class="strip" id="new"></div></section>
+  <section><h2>Popular games</h2><div class="strip" id="popular"></div></section>
+  <section id="history" hidden><h2>Recently played</h2><div class="strip" id="played"></div></section>
+  <section id="all"><h2>All games</h2>
+    <div class="row filters">
+      <select id="show" aria-label="Show"><option value="all">All games</option><option value="popular">Popular</option><option value="new">Recently added</option><option value="fav">My favourites</option></select>
+      <select id="platform" aria-label="Platform"><option value="">Any platform</option><option>PC</option><option>Mobile</option></select>
+      <button class="btn" id="clear">Clear filters</button>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+</main>
+
+<footer><div class="wrap">
+  <div class="logo">◆ Game Haven <b>by Kay</b></div>
+  <p>YOUR GAMES. ONE DESTINATION.</p>
+  <div class="row"><button data-page="about">About Us</button><button data-page="contact">Contact</button><button data-page="privacy">Privacy Policy</button><button data-page="terms">Terms of Service</button></div>
+  <small>© <span id="year"></span> Game Haven by Kay. Games belong to their respective creators.</small>
+</div></footer>
+
+<button id="top" class="btn main" aria-label="Back to top">↑</button>
+<dialog id="modal"></dialog>
+<div id="player"><div class="bar"><button class="btn" id="back">← Back</button><h3 id="ptitle"></h3><a class="btn" id="open" target="_blank" rel="noopener">Open Game</a><button class="btn" id="full">Fullscreen</button></div><div id="stage"></div></div>
+
+<script>
+/* ===== YOUR GAMES: copy a line, change the values, save. =====
+   id: unique | type: "iframe" (embeds) or "external" (opens the site)
+   platform: "PC", "Mobile" or "Both" | popularity: any number
+   thumb: image URL, or "" for automatic artwork (icon + hue) */
+const games = [
+ {id:1,title:"2048",category:"Puzzle",platform:"Both",type:"iframe",url:"https://gabrielecirulli.github.io/2048/",thumb:"",icon:"🔢",hue:35,popularity:980,featured:true,isNew:false,description:"Slide and merge tiles until you reach 2048."},
+ {id:2,title:"Hextris",category:"Arcade",platform:"Both",type:"iframe",url:"https://hextris.github.io/hextris/",thumb:"",icon:"⬢",hue:265,popularity:870,featured:false,isNew:true,description:"Rotate the hexagon and match colours before the stack overflows."},
+ {id:3,title:"A Dark Room",category:"Adventure",platform:"Both",type:"iframe",url:"https://adarkroom.doublespeakgames.com/",thumb:"",icon:"🔥",hue:15,popularity:760,featured:false,isNew:true,description:"Stoke the fire, then discover what lies outside."},
+ {id:4,title:"HexGL",category:"Racing",platform:"PC",type:"external",url:"https://hexgl.bkcore.com/",thumb:"",icon:"🏎️",hue:195,popularity:820,featured:false,isNew:false,description:"A fast futuristic anti-gravity racer."},
+ {id:5,title:"Krunker",category:"Shooting",platform:"PC",type:"external",url:"https://krunker.io/",thumb:"",icon:"🎯",hue:220,popularity:940,featured:false,isNew:false,description:"Quick multiplayer first-person shooting."},
+ {id:6,title:"Slither.io",category:"Action",platform:"Both",type:"external",url:"https://slither.io/",thumb:"",icon:"🐍",hue:140,popularity:910,featured:false,isNew:false,description:"Grow your snake and trap your rivals."},
+ {id:7,title:"Chess vs Computer",category:"Strategy",platform:"Both",type:"external",url:"https://www.chess.com/play/computer",thumb:"",icon:"♞",hue:80,popularity:890,featured:false,isNew:false,description:"Plan ahead against computer opponents."},
+ {id:8,title:"HaxBall",category:"Sports",platform:"PC",type:"external",url:"https://www.haxball.com/",thumb:"",icon:"⚽",hue:110,popularity:640,featured:false,isNew:true,description:"Simple, competitive online football."},
+ {id:9,title:"Cookie Clicker",category:"Simulation",platform:"Both",type:"external",url:"https://orteil.dashnet.org/cookieclicker/",thumb:"",icon:"🍪",hue:25,popularity:850,featured:false,isNew:false,description:"Bake cookies and build an absurd empire."},
+ {id:10,title:"Horror Picks on itch.io",category:"Horror",platform:"Both",type:"external",url:"https://itch.io/games/platform-web/tag-horror",thumb:"",icon:"👻",hue:345,popularity:590,featured:false,isNew:true,description:"Browse indie horror games playable in the browser."}
+];
+
+const cats={Action:"⚔️",Adventure:"🧭",Racing:"🏁",Shooting:"🎯",Sports:"⚽",Arcade:"🕹️",Puzzle:"🧩",Strategy:"♟️",Horror:"👻",Simulation:"🛠️"};
+const pages={about:["About Us","Game Haven by Kay brings browser games together in one place."],contact:["Contact","Add your contact email or social links here."],privacy:["Privacy Policy","Favourites and recently played games are saved only in your browser. Fonts load from Google, and game websites have their own privacy policies."],terms:["Terms of Service","Games are provided by third parties and belong to their creators. Play at your own discretion."]};
+
+const $=s=>document.querySelector(s);
+const load=k=>{try{return JSON.parse(localStorage.getItem(k))||[]}catch{return[]}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+let favs=load("gh-favs"),played=load("gh-played"),category="";
+const find=id=>games.find(g=>g.id===+id);
+
+/* Generated artwork, so thumbnails never break */
+const art=g=>g.thumb||"data:image/svg+xml,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400"><rect width="640" height="400" fill="hsl(${g.hue},55%,14%)"/><circle cx="480" cy="90" r="190" fill="hsl(${g.hue},70%,28%)"/><path d="M0 400L190 210L330 330L460 230L640 400Z" fill="hsl(${g.hue+40},60%,9%)"/><text x="320" y="245" font-size="150" text-anchor="middle" fill="#fff">${g.icon}</text></svg>`);
+
+const card=g=>`<article class="card">
+<img class="thumb" src="${art(g)}" alt="${g.title}" loading="lazy" data-info="${g.id}">
+${g.isNew?'<b class="tag">NEW</b>':g.popularity>=900?'<b class="tag hot">HOT</b>':''}
+<button class="fav ${favs.includes(g.id)?'on':''}" data-fav="${g.id}" aria-label="Favourite ${g.title}" aria-pressed="${favs.includes(g.id)}">${favs.includes(g.id)?'♥':'♡'}</button>
+<div class="info"><div><h3>${g.title}</h3><small>${g.category}, ${g.platform}</small></div><button class="btn main" data-play="${g.id}">Play</button></div></article>`;
+const fill=(el,list)=>$(el).innerHTML=list.map(card).join("");
+
+function render(){
+  const q=$("#search").value.trim().toLowerCase(),show=$("#show").value,p=$("#platform").value;
+  let list=games.filter(g=>(!category||g.category===category)&&(!p||g.platform===p||g.platform==="Both")&&(g.title+g.category+g.description).toLowerCase().includes(q)&&(show!=="new"||g.isNew)&&(show!=="fav"||favs.includes(g.id))&&(show!=="popular"||g.popularity>=800));
+  if(show==="popular")list.sort((a,b)=>b.popularity-a.popularity);
+  $("#grid").innerHTML=list.map(card).join("")||'<div class="empty"><h3>🕹️ No games found</h3><p>Try another search or clear the filters. Tap ♡ on a game to add a favourite.</p></div>';
+  const top=[...games].sort((a,b)=>b.popularity-a.popularity);
+  fill("#trend",top.slice(0,5));
+  fill("#popular",top);
+  fill("#new",games.filter(g=>g.isNew).reverse());
+  const recent=played.map(find).filter(Boolean);
+  $("#history").hidden=!recent.length;fill("#played",recent);
+  $("#cats").innerHTML=Object.entries(cats).map(([c,i])=>`<button class="cat ${c===category?'on':''}" data-cat="${c}" aria-pressed="${c===category}"><span>${i}</span>${c}</button>`).join("");
+}
+
+function play(g){
+  $("#modal").close();
+  played=[g.id,...played.filter(i=>i!==g.id)].slice(0,8);save("gh-played",played);render();
+  $("#ptitle").textContent=g.title;$("#open").href=g.url;
+  const stage=$("#stage"),embed=g.type==="iframe";
+  $("#full").hidden=!embed||!stage.requestFullscreen;
+  if(embed){
+    stage.innerHTML='<div class="spin"></div>';
+    const f=document.createElement("iframe");
+    f.title=g.title;f.allow="fullscreen; autoplay; gamepad";f.allowFullscreen=true;
+    f.onload=()=>stage.querySelector(".spin")?.remove();
+    f.src=g.url;stage.append(f);
+  }else stage.innerHTML=`<div class="body"><h2>${g.title}</h2><p>This game plays on its own website and will open in a new tab.</p><a class="btn main" href="${g.url}" target="_blank" rel="noopener">Open Game</a></div>`;
+  $("#player").classList.add("open");document.body.style.overflow="hidden";
+}
+function closePlayer(){$("#player").classList.remove("open");$("#stage").innerHTML="";document.body.style.overflow=""}
+function modal(html){$("#modal").innerHTML=html+'<div class="body"><button class="btn" data-close>Close</button></div>';$("#modal").showModal()}
+
+/* One click handler for all buttons and cards */
+document.addEventListener("click",e=>{
+  const t=e.target.closest("[data-play],[data-info],[data-fav],[data-cat],[data-page],[data-close]");
+  if(e.target.closest("#menu a"))$("#menu").classList.remove("open");
+  if(!t)return;
+  const d=t.dataset;
+  if(d.play)play(find(d.play));
+  else if(d.info){const g=find(d.info);modal(`<img class="thumb" src="${art(g)}" alt=""><div class="body"><h2>${g.title}</h2><p>${g.description}<br>${g.category}, ${g.platform}</p><button class="btn main" data-play="${g.id}">Play</button></div>`)}
+  else if(d.fav){const id=+d.fav;favs=favs.includes(id)?favs.filter(i=>i!==id):[...favs,id];save("gh-favs",favs);render()}
+  else if(d.cat){category=category===d.cat?"":d.cat;render();$("#all").scrollIntoView()}
+  else if(d.page){const[h,p]=pages[d.page];modal(`<div class="body"><h2>${h}</h2><p>${p}</p></div>`)}
+  else $("#modal").close();
+});
+$("#search").oninput=()=>{render();if($("#search").value)$("#all").scrollIntoView()};
+$("#show").onchange=$("#platform").onchange=render;
+$("#clear").onclick=()=>{category="";$("#search").value=$("#platform").value="";$("#show").value="all";render()};
+$("#burger").onclick=()=>$("#menu").classList.toggle("open");
+$("#back").onclick=closePlayer;
+$("#full").onclick=()=>$("#stage").requestFullscreen();
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!document.fullscreenElement)closePlayer()});
+const hero=games.find(g=>g.featured)||games[0];
+$("#featured").onclick=()=>play(hero);
+/* Hero background: drawn gaming setup. Swap for your own image URL if you like. */
+const scene=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 500"><rect width="1200" height="500" fill="#0b1024"/><circle cx="870" cy="210" r="260" fill="#2a1d66"/><rect x="650" y="90" width="430" height="250" rx="14" fill="#05070f" stroke="#3dffb0" stroke-width="6"/><path d="M660 330L780 200L870 280L960 170L1070 330Z" fill="#3b9dff"/><circle cx="1000" cy="150" r="28" fill="#3dffb0"/><path d="M845 340h40l20 60h-80z" fill="#222b47"/><rect x="560" y="400" width="640" height="14" fill="#8b6cff"/><rect x="720" y="372" width="260" height="24" rx="6" fill="#222b47" stroke="#3dffb0"/><rect x="1020" y="370" width="50" height="28" rx="14" fill="#3dffb0"/></svg>`;
+$("#hero").style.backgroundImage=`linear-gradient(90deg,#070a14 25%,#070a1455),url("data:image/svg+xml,${encodeURIComponent(scene)}")`;
+addEventListener("scroll",()=>$("#top").style.display=scrollY>500?"block":"none");
+$("#top").onclick=()=>scrollTo({top:0,behavior:"smooth"});
+$("#year").textContent=new Date().getFullYear();
+render();
+</script>
+</body>
+</html>
